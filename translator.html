@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Simple Translator</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #eef2f3;
+      padding: 20px;
+    }
+
+    textarea {
+      width: 60%;
+      height: 100px;
+      padding: 10px;
+      margin: 10px;
+    }
+
+    select, button {
+      padding: 10px;
+      margin: 10px;
+    }
+
+    #output {
+      background: white;
+      padding: 15px;
+      width: 60%;
+      margin: auto;
+      border-radius: 5px;
+      min-height: 50px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🌐 Language Translator (No Installation)</h2>
+
+<textarea id="inputText" placeholder="Enter text here..."></textarea>
+
+<br>
+
+<select id="targetLang">
+  <option value="hi">Hindi</option>
+  <option value="en">English</option>
+  <option value="es">Spanish</option>
+  <option value="fr">French</option>
+</select>
+
+<br>
+
+<button onclick="translateText()">Translate</button>
+<button onclick="copyText()">Copy</button>
+<button onclick="speakText()">🔊 Speak</button>
+
+<h3>Translated Text:</h3>
+<div id="output"></div>
+
+<script>
+async function translateText() {
+  const text = document.getElementById("inputText").value;
+  const target = document.getElementById("targetLang").value;
+
+  try {
+    const res = await fetch("https://libretranslate.de/translate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        q: text,
+        source: "auto",
+        target: target,
+        format: "text"
+      })
+    });
+
+    const data = await res.json();
+    document.getElementById("output").innerText = data.translatedText;
+
+  } catch (error) {
+    document.getElementById("output").innerText = "Error: Check internet connection";
+  }
+}
+
+function copyText() {
+  const text = document.getElementById("output").innerText;
+  navigator.clipboard.writeText(text);
+  alert("Copied!");
+}
+
+function speakText() {
+  const text = document.getElementById("output").innerText;
+  const speech = new SpeechSynthesisUtterance(text);
+  window.speechSynthesis.speak(speech);
+}
+</script>
+
+</body>
+</html>

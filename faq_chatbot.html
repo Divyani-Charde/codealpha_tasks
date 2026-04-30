@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FAQ Chatbot</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #eef2f3;
+      text-align: center;
+    }
+
+    #chatbox {
+      width: 60%;
+      margin: auto;
+      background: white;
+      padding: 15px;
+      height: 400px;
+      overflow-y: auto;
+      border-radius: 10px;
+    }
+
+    .user {
+      text-align: right;
+      color: blue;
+      margin: 10px;
+    }
+
+    .bot {
+      text-align: left;
+      color: green;
+      margin: 10px;
+    }
+
+    input {
+      width: 50%;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🤖 FAQ Chatbot</h2>
+
+<div id="chatbox"></div>
+
+<input type="text" id="userInput" placeholder="Ask a question...">
+<button onclick="sendMessage()">Send</button>
+
+<script>
+
+// ✅ FAQ DATA
+const faqs = [
+  { q: "what is your name", a: "I am a FAQ chatbot." },
+  { q: "what is this project", a: "This is a FAQ chatbot using NLP." },
+  { q: "how are you", a: "I am just code, but I'm doing great!" },
+  { q: "what is your purpose", a: "I help answer common questions." },
+  { q: "who created you", a: "A student created me as a project." },
+  { q: "what is javascript", a: "JavaScript is a programming language for web development." },
+  { q: "what is html", a: "HTML is used to structure web pages." },
+  { q: "what is css", a: "CSS is used to style web pages." }
+];
+
+// ✅ CLEAN TEXT
+function cleanText(text) {
+  return text.toLowerCase().replace(/[^\w\s]/g, "").split(" ");
+}
+
+// ✅ CREATE WORD VECTOR
+function getVector(words, vocab) {
+  return vocab.map(word => words.includes(word) ? 1 : 0);
+}
+
+// ✅ COSINE SIMILARITY
+function cosineSim(vec1, vec2) {
+  let dot = 0, mag1 = 0, mag2 = 0;
+
+  for (let i = 0; i < vec1.length; i++) {
+    dot += vec1[i] * vec2[i];
+    mag1 += vec1[i] * vec1[i];
+    mag2 += vec2[i] * vec2[i];
+  }
+
+  mag1 = Math.sqrt(mag1);
+  mag2 = Math.sqrt(mag2);
+
+  return dot / (mag1 * mag2 || 1);
+}
+
+// ✅ FIND BEST MATCH
+function getBestAnswer(input) {
+  const inputWords = cleanText(input);
+
+  let bestScore = 0;
+  let bestAnswer = "Sorry, I don't understand.";
+
+  faqs.forEach(faq => {
+    const faqWords = cleanText(faq.q);
+
+    const vocab = [...new Set([...inputWords, ...faqWords])];
+
+    const vec1 = getVector(inputWords, vocab);
+    const vec2 = getVector(faqWords, vocab);
+
+    const score = cosineSim(vec1, vec2);
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestAnswer = faq.a;
+    }
+  });
+
+  return bestAnswer;
+}
+
+// ✅ CHAT FUNCTION
+function sendMessage() {
+  const input = document.getElementById("userInput").value;
+
+  if (!input) return;
+
+  const chatbox = document.getElementById("chatbox");
+
+  chatbox.innerHTML += `<div class="user">${input}</div>`;
+
+  const response = getBestAnswer(input);
+
+  chatbox.innerHTML += `<div class="bot">${response}</div>`;
+
+  document.getElementById("userInput").value = "";
+  chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>
